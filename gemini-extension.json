@@ -1,0 +1,10 @@
+{
+  "name": "hotrepo",
+  "version": "1.0.0",
+  "description": "Trending and new open-source GitHub projects, with an in-depth review of each.",
+  "mcpServers": {
+    "hotrepo": {
+      "httpUrl": "https://hotrepo.ai/mcp"
+    }
+  }
+}

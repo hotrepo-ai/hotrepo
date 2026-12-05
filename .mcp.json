@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hotrepo": {
+      "type": "http",
+      "url": "https://hotrepo.ai/mcp"
+    }
+  }
+}

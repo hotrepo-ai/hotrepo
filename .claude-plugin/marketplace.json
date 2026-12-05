@@ -1,0 +1,16 @@
+{
+  "name": "hotrepo",
+  "owner": {
+    "name": "HotRepo",
+    "email": "support@hotrepo.ai"
+  },
+  "description": "HotRepo: trending and new open-source GitHub projects, with an in-depth review of each.",
+  "plugins": [
+    {
+      "name": "hotrepo",
+      "source": "./",
+      "description": "Trending and new open-source GitHub projects, with an in-depth review of each.",
+      "homepage": "https://hotrepo.ai/mcp-server"
+    }
+  ]
+}

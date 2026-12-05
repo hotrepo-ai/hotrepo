@@ -1,0 +1,22 @@
+{
+  "name": "hotrepo",
+  "displayName": "HotRepo",
+  "description": "Trending and new open-source GitHub projects, with an in-depth review of each: the HotRepo MCP server plus a skill that tells the agent when and how to use it.",
+  "author": {
+    "name": "HotRepo",
+    "email": "support@hotrepo.ai",
+    "url": "https://hotrepo.ai"
+  },
+  "homepage": "https://hotrepo.ai/mcp-server",
+  "repository": "https://github.com/hotrepo-ai/hotrepo",
+  "license": "MIT",
+  "keywords": [
+    "github",
+    "trending",
+    "open-source",
+    "mcp",
+    "repositories"
+  ],
+  "privacyPolicyUrl": "https://hotrepo.ai/privacy",
+  "icon": "./.claude-plugin/icon.png"
+}
