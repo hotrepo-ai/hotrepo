@@ -29,7 +29,7 @@ codex plugin add hotrepo@hotrepo
 gemini extensions install https://github.com/hotrepo-ai/hotrepo
 ```
 
-**Other agents**: add the skill with `npx skills add hotrepo-ai/hotrepo`, and add `https://hotrepo.ai/mcp` as a remote MCP server (Streamable HTTP) the way your client does it. Or just tell your agent: *Set up https://hotrepo.ai/SKILL.md*.
+**Other agents**: add the skill with `npx skills add hotrepo-ai/hotrepo -g`, and add `https://hotrepo.ai/mcp` as a remote MCP server (Streamable HTTP) the way your client does it. Or just tell your agent: *Set up https://hotrepo.ai/SKILL.md*.
 
 If you added the HotRepo MCP server by hand before, remove that one so the tools don't show up twice (for example `claude mcp remove hotrepo --scope user`).
 

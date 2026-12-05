@@ -1,6 +1,6 @@
 ---
 name: hotrepo
-description: Live data on trending and new open-source GitHub projects from HotRepo, with an in-depth review of each. Use when the user asks what is trending on GitHub, wants new or rising projects, looks for a tool or library for some job, wants to understand, evaluate or compare a repository, looks for alternatives, or asks about a repository's star growth.
+description: Live data on trending and new open-source GitHub projects from HotRepo, with an in-depth review of each. Use when the user asks what is trending on GitHub, wants new or rising projects, looks for a tool or library for some job, wants to understand, evaluate or compare a repository, looks for alternatives, looks for an agent skill to install, or asks about a repository's star growth.
 ---
 
 # HotRepo
@@ -25,7 +25,7 @@ Every tool call costs the user credits. Most questions need one to three calls; 
 
 **"Is there a tool / library for X?", "good projects for X"**
 - `search_repos` with 1 to 3 short keywords, not a sentence: every word must match the repository name, GitHub topics, or HotRepo's one-line review. The one-line review is in the language of the user's HotRepo key (English or Chinese; you can tell from the results), so if a search finds little, retry once with keywords in the other language or with a synonym.
-- For a broad area, `list_topics` then `get_topic` (most recently trending first), or pass `topic` to `search_repos` to narrow a search.
+- For a broad area, `list_topics` then `get_topic` (most recently trending first; it also has the topic's subcategories, what has just started trending there and a short outlook). Pass `subcategory` to `get_topic` for one part of a topic, or `topic` to `search_repos` to narrow a search.
 - Pick the one or two that fit best and call `get_repo` on those if the user needs more than the one-liner.
 
 **"What is owner/repo? Is it any good? Should I use it?"**
@@ -40,6 +40,10 @@ Every tool call costs the user credits. Most questions need one to three calls; 
 
 **"How fast is it growing?"**
 - `get_star_history` (Premium): monthly totals, last 30 days, and days on GitHub Trending. It only works for repositories whose chart has already been generated; otherwise it fails without charge and the message has a link where the user can generate it for free. `get_repo` also has the repository's trending history.
+
+**"Is there a skill for X?", "a skill that does X"** (agent skills: SKILL.md packages for Claude Code, Codex, Cursor and others)
+- `search_skills` with 1 to 3 short keywords; each result has the command that installs just that skill.
+- `get_skill` with `pack` (owner/repo) and `skill` for what it produces, what it needs first, an example request, whether it runs scripts, and how to invoke it; without `skill` it lists the pack's skills. Show the install command; don't install anything unless the user asks.
 
 **"My saved projects", "what's new in the projects I follow"**
 - `list_favorites` lists what the user saved on hotrepo.ai; `get_favorite_releases` gives new releases of those projects with a summary of what changed.
