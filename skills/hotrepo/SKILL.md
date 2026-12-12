@@ -11,46 +11,48 @@ If the `hotrepo` tools are missing or say the user is not signed in, follow http
 
 ## When to use it
 
-Use HotRepo when the answer depends on what is happening on GitHub now, or on HotRepo's review, rather than on what you already know. Don't use it for general programming questions or for reading a repository's code (use GitHub or the local checkout).
+Use HotRepo when the answer depends on what is happening on GitHub now, or on HotRepo's review, rather than on what you already know. Don't use it for general programming questions or for editing local code.
 
 Every tool call costs the user credits. Most questions need one to three calls; plan them before you start.
+
+If the user has enabled optional GitHub live public queries in their HotRepo account (https://hotrepo.ai/account?tab=mcp), these tools can also query live public GitHub data using the user's own GitHub quota (unreviewed repos, README/releases, live star history, GitHub-wide search, and the user's public GitHub stars). Public repository results fetched this way are cached on HotRepo; personal data such as GitHub stars is never stored publicly.
 
 ## What the user asks, and what to call
 
 **"What's hot on GitHub?"**
 - `get_trending` with `period` daily (default), weekly or monthly. Add `language` (such as `python`, `rust`) for one language; an unknown language returns the list of available ones.
 - "New projects taking off": `period` `new` (repositories created in the last 7 days, ranked by recent star growth). Read growth from the fields each item actually has: `stars_per_hour` (with `stars_gained` between `growth_started_at` and `growth_observed_at`) is recent growth; older archived items have `avg_stars_per_day` instead, the average per day since the repository was created, which is not today's growth.
-- A past day: add `date` (Premium). "This week / month in review": `get_weekly_digest` or `get_monthly_report` (latest issue unless the user names one; earlier issues are Premium).
+- A past day: add `date` (Premium). "This week / month in review": `get_digest` with `period` `weekly` or `monthly` (latest issue unless the user names `issue`; earlier issues are Premium).
 - Each item already has a one-line review (`one_liner`). Summarize the top 5 to 10 from that. Don't call `get_repo` for every item; only for the ones the user asks about. Boards before 2026-11-01 can list items without a review (`one_liner` and `url` null): use the GitHub `description` and `github_url` for those.
 
 **"Is there a tool / library for X?", "good projects for X"**
-- `search_repos` with 1 to 3 short keywords, not a sentence: every word must match the repository name, GitHub topics, or HotRepo's one-line review. The one-line review is in the language of the user's HotRepo key (English or Chinese; you can tell from the results), so if a search finds little, retry once with keywords in the other language or with a synonym.
-- For a broad area, `list_topics` then `get_topic` (most recently trending first; it also has the topic's subcategories, what has just started trending there and a short outlook). Pass `subcategory` to `get_topic` for one part of a topic, or `topic` to `search_repos` to narrow a search.
+- `search_repos` with 1 to 3 short keywords, not a sentence: every word must match the repository name, GitHub topics, or HotRepo's one-line review. The one-line review is in the language of the user's HotRepo key (English or Chinese; you can tell from the results), so if a search finds little, retry once with keywords in the other language, or pass `source="github"` (when the user has enabled GitHub live queries) to search all public GitHub repositories with HotRepo reviews cross-linked.
+- For a broad area, call `get_topics` without `slug` to list all topics, then `get_topics` with `slug` (most recently trending first; it also has the topic's subcategories, what has just started trending there and a short outlook). Pass `subcategory` to `get_topics` for one part of a topic, or `topic` to `search_repos` to narrow a search.
 - Pick the one or two that fit best and call `get_repo` on those if the user needs more than the one-liner.
 
 **"What is owner/repo? Is it any good? Should I use it?"**
 - `get_repo` with `owner/repo` or a github.com URL: the full review (problem, what's different, who should try it, limitations, verdict), stats, trending history, Hacker News threads.
-- HotRepo only has repositories that have trended and been reviewed. If it has none, say so and answer from GitHub instead; don't keep searching HotRepo for it.
+- If the user enabled GitHub live queries, `get_repo` also works for unreviewed public repositories (`has_review=false`) and accepts `include=["readme", "releases", "activity"]` to fetch the live README, recent stable releases, and/or language & contributor breakdown.
 
 **"Alternatives to X", "something like X"**
-- `get_similar_repos` (Premium) when X has a HotRepo review. If it doesn't, the call fails without charge: describe what X does in a few keywords and use `search_repos`.
+- `search_repos` with `similar_to="owner/repo"` (Premium) when X has a HotRepo review. If it doesn't, the call fails without charge: describe what X does in a few keywords and call `search_repos` with `query`.
 
 **"A or B?", "compare these"**
-- `compare_repos` (Premium) with 2 to 5 repositories: stars, age, language, license, one-liners, trending record, recent star growth, Hacker News attention. Call `get_repo` afterwards only on the finalists if the user wants the details.
+- `compare_repos` (Premium) with 2 to 5 repositories: stars, age, language, license, one-liners, trending record, recent star growth, Hacker News attention. With GitHub live queries enabled, unreviewed public repositories are fetched live too. Call `get_repo` afterwards only on the finalists if the user wants the details.
 
 **"How fast is it growing?"**
-- `get_star_history` (Premium): monthly totals, last 30 days, and days on GitHub Trending. It only works for repositories whose chart has already been generated; otherwise it fails without charge and the message has a link where the user can generate it for free. `get_repo` also has the repository's trending history.
+- `get_star_history` (Premium): monthly totals, last 30 days, and days on GitHub Trending. If cached history is missing or stale and the user enabled GitHub live queries, it fetches live from GitHub; otherwise it fails without charge and gives a link where the user can generate it for free. `get_repo` also has the repository's trending history.
 
 **"Is there a skill for X?", "a skill that does X"** (agent skills: SKILL.md packages for Claude Code, Codex, Cursor and others)
 - `search_skills` with 1 to 3 short keywords; each result has the command that installs just that skill.
 - `get_skill` with `pack` (owner/repo) and `skill` for what it produces, what it needs first, an example request, whether it runs scripts, and how to invoke it; without `skill` it lists the pack's skills. Show the install command; don't install anything unless the user asks.
 
-**"My saved projects", "what's new in the projects I follow"**
-- `list_favorites` lists what the user saved on hotrepo.ai; `get_favorite_releases` gives new releases of those projects with a summary of what changed.
+**"My saved projects", "what's new in the projects I follow", "my GitHub stars"**
+- `get_favorites` with `view="repos"` lists what the user saved on hotrepo.ai; `view="releases"` gives new releases of those projects with a summary of what changed; `view="github_stars"` lists the user's public GitHub stars cross-linked with HotRepo reviews (requires GitHub live query authorization).
 
 ## What HotRepo can't do here
 
-- Add or remove favorites, generate star history charts, or review a repository HotRepo hasn't reviewed: the user does those on hotrepo.ai.
+- Add or remove favorites, access private repositories, or perform write actions on GitHub: HotRepo MCP is strictly read-only.
 - Language boards exist only for a handful of languages; the error lists them.
 - Board dates are UTC days, so early in the day in Asia "today's" board may still be yesterday's.
 
@@ -64,6 +66,6 @@ Every tool call costs the user credits. Most questions need one to three calls; 
 ## Credits
 
 - Every call costs credits; Premium tools and options are marked above. New accounts get free credits, and credits never expire. Failed calls are not charged.
-- If a result has `credits_note` (the balance is running low), tell the user once.
+- If a result has `credits_note` (the balance is running low) or `github_quota_note` (the user's own GitHub API core quota is below 500), tell the user once so they can decide whether to continue.
 - If a tool says the credits ran out, tell the user plainly and give the top-up link from the message. Don't retry until they say they have topped up.
 - Prices: https://hotrepo.ai/mcp-server
