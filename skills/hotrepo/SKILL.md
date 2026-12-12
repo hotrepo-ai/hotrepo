@@ -26,26 +26,27 @@ If the user has enabled optional GitHub live public queries in their HotRepo acc
 - Each item already has a one-line review (`one_liner`). Summarize the top 5 to 10 from that. Don't call `get_repo` for every item; only for the ones the user asks about. Boards before 2026-11-01 can list items without a review (`one_liner` and `url` null): use the GitHub `description` and `github_url` for those.
 
 **"Is there a tool / library for X?", "good projects for X"**
-- `search_repos` with 1 to 3 short keywords, not a sentence: every word must match the repository name, GitHub topics, or HotRepo's one-line review. The one-line review is in the language of the user's HotRepo key (English or Chinese; you can tell from the results), so if a search finds little, retry once with keywords in the other language, or pass `source="github"` (when the user has enabled GitHub live queries) to search all public GitHub repositories with HotRepo reviews cross-linked.
+- `search_repos` with 1 to 3 short keywords, not a sentence: every word must match the repository name, GitHub topics, or an English/Chinese one-line review. Search covers both English and Chinese reviews, while results follow the account language. Latin text keywords match word boundaries and common suffixes; repository names also support word-start prefixes. Chinese keywords match within phrases. If results miss the task, simplify or rephrase once, browse the relevant topic, or pass `source="github"` (when the user has enabled GitHub live queries) to search all public GitHub repositories with HotRepo reviews cross-linked.
 - For a broad area, call `get_topics` without `slug` to list all topics, then `get_topics` with `slug` (most recently trending first; it also has the topic's subcategories, what has just started trending there and a short outlook). Pass `subcategory` to `get_topics` for one part of a topic, or `topic` to `search_repos` to narrow a search.
-- Pick the one or two that fit best and call `get_repo` on those if the user needs more than the one-liner.
+- Judge candidates by the actual task, not result order or stars. Pick the one or two that fit best and call `get_repo` when the user needs more than the one-liner. An empty search means no match in that query and catalog, not that no suitable project exists.
 
 **"What is owner/repo? Is it any good? Should I use it?"**
 - `get_repo` with `owner/repo` or a github.com URL: the full review (problem, what's different, who should try it, limitations, verdict), stats, trending history, Hacker News threads.
+- For installation, platform compatibility, upgrades or adoption, first identify the relevant environment and target version from the request. When authorized, include the live `readme` and/or `releases` needed to verify those details in the same call; add `activity` only for questions about languages or contributors. Give supported prerequisites, commands and a first observable result. If required details are missing or truncated, read the linked official source when available; otherwise state the specific gap instead of inventing steps.
 - If the user enabled GitHub live queries, `get_repo` also works for unreviewed public repositories (`has_review=false`) and accepts `include=["readme", "releases", "activity"]` to fetch the live README, recent stable releases, and/or language & contributor breakdown.
 
 **"Alternatives to X", "something like X"**
 - `search_repos` with `similar_to="owner/repo"` (Premium) when X has a HotRepo review. If it doesn't, the call fails without charge: describe what X does in a few keywords and call `search_repos` with `query`.
 
 **"A or B?", "compare these"**
-- `compare_repos` (Premium) with 2 to 5 repositories: stars, age, language, license, one-liners, trending record, recent star growth, Hacker News attention. With GitHub live queries enabled, unreviewed public repositories are fetched live too. Call `get_repo` afterwards only on the finalists if the user wants the details.
+- `compare_repos` (Premium) with 2 to 5 repositories: stars, age, language, license, one-liners, trending record, recent star growth, Hacker News attention. With GitHub live queries enabled, unreviewed public repositories are fetched live too. For a choice or adoption decision, read `get_repo` for the finalists and compare deployment, dependencies, compatibility and limitations against the user's needs. This table is primarily metadata and attention metrics; stars, forks and discussion counts do not establish fitness or quality.
 
 **"How fast is it growing?"**
 - `get_star_history` (Premium): monthly totals, last 30 days, and days on GitHub Trending. If cached history is missing or stale and the user enabled GitHub live queries, it fetches live from GitHub; otherwise it fails without charge and gives a link where the user can generate it for free. `get_repo` also has the repository's trending history.
 
 **"Is there a skill for X?", "a skill that does X"** (agent skills: SKILL.md packages for Claude Code, Codex, Cursor and others)
-- `search_skills` with 1 to 3 short keywords; each result has the command that installs just that skill.
-- `get_skill` with `pack` (owner/repo) and `skill` for what it produces, what it needs first, an example request, whether it runs scripts, and how to invoke it; without `skill` it lists the pack's skills. Show the install command; don't install anything unless the user asks.
+- `search_skills` with 1 to 3 task keywords; it searches both English/Chinese introductions and original descriptions. Each result has the command that installs just that skill. Check the described capability before recommending it; if results are empty or irrelevant, simplify or rephrase once, including in the other language when useful. Install counts do not prove capability or quality.
+- `get_skill` with `pack` (owner/repo) and `skill` for what it produces, what it needs first, an example request, whether it runs scripts, and how to invoke it; without `skill` it lists the pack's skills. Show the install command; don't install anything unless the user asks. `requirement=null` means prerequisites are unknown; inspect the linked SKILL.md for setup details when needed. `official=true` is HotRepo's manual verification, while null means unverified, not third-party; do not infer ownership or safety from popularity or a familiar name.
 
 **"My saved projects", "what's new in the projects I follow", "my GitHub stars"**
 - `get_favorites` with `view="repos"` lists what the user saved on hotrepo.ai; `view="releases"` gives new releases of those projects with a summary of what changed; `view="github_stars"` lists the user's public GitHub stars cross-linked with HotRepo reviews (requires GitHub live query authorization).
@@ -61,7 +62,9 @@ If the user has enabled optional GitHub live public queries in their HotRepo acc
 - Lead with what the user asked. Quote HotRepo's verdict or one-line review instead of pasting the whole review.
 - Give the hotrepo.ai link (`url`) for each project you mention, and the GitHub link (`github_url`) when they will want the code. When `url` is null (no HotRepo review), give `github_url`, and describe the project from its GitHub `description` rather than a review.
 - Reviews come in the language of the user's HotRepo key. If the user writes in another language, translate.
-- Reviews are based on each project's own docs. Say so when the user is about to rely on a detail.
+- Reviews are based on project docs, not hands-on testing. For version-sensitive facts, compare `review_updated_at`, release dates and the version or branch of the source. Prefer official documentation for the user's target version over an older review; explicitly explain a material conflict. A newer timestamp alone does not resolve a contradiction. Do not merge commands from incompatible versions or present an unresolved claim as confirmed.
+- Keep observation dates and scopes: latest digest means latest published issue, not a rolling week; topic outlook can cover the parent topic even when a subcategory is selected. Distinguish HotRepo board order from GitHub rank. Null metrics and missing dates are unknown, not zero; today's partial star count is not a completed day. Do not combine overlapping growth windows or infer adoption from stars.
+- Use release summaries to identify relevant changes; an upgrade recommendation also needs the user's installed version and applicable migration constraints. A limited list is not necessarily exhaustive.
 
 ## Credits
 
