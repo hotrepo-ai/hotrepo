@@ -2,7 +2,7 @@
 name: hotrepo
 description: Live data on trending and new open-source GitHub projects from HotRepo, with an in-depth review of each. Use when the user asks what is trending on GitHub, wants new or rising projects, looks for a tool or library for some job, wants to understand, evaluate or compare a repository, looks for alternatives, looks for an agent skill to install, or asks about a repository's star growth.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # HotRepo
@@ -24,7 +24,7 @@ If the user has enabled optional GitHub live public queries in their HotRepo acc
 **"What's hot on GitHub?"**
 - `get_trending` with `period` daily (default), weekly or monthly. Add `language` (such as `python`, `rust`) for one language; an unknown language returns the list of available ones.
 - "New projects taking off": `period` `new` (repositories created in the last 7 days, ranked by recent star growth). Read growth from the fields each item actually has: `stars_per_hour` (with `stars_gained` between `growth_started_at` and `growth_observed_at`) is recent growth; older archived items have `avg_stars_per_day` instead, the average per day since the repository was created, which is not today's growth.
-- A past day: add `date` (Premium). "This week / month in review": `get_digest` with `period` `weekly` or `monthly` (latest issue unless the user names `issue`; earlier issues are Premium). It returns a compact issue (introduction, figures, top 10, first 5 new repositories) and lists the rest in `omitted_sections`; pass `sections` only when the user asks for those lists, since another call costs credits.
+- A past day: add `date` (Premium). "This week / month in review": `get_digest` with `period` `weekly` or `monthly` (latest issue unless the user names `issue`; earlier issues are Premium). It returns a compact issue (introduction, figures, top 10, first 5 new repositories) `omitted_sections` lists sections left out entirely and `partial_sections` lists cut short (`shown` of `total`): the first entries are already in the answer, so do not call again for them, and do not present them as the full list. Pass `sections` only when the user asks for the full lists, since another call costs credits.
 - Boards return up to `limit` items (default 25; `total_items` is the full size). If the result has `stale_note`, say the board may be out of date instead of calling it today's.
 - Each item already has a one-line review (`one_liner`). Summarize the top 5 to 10 from that. Don't call `get_repo` for every item; only for the ones the user asks about. Boards before 2026-11-01 can list items without a review (`one_liner` and `url` null): use the GitHub `description` and `github_url` for those.
 
