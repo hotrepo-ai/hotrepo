@@ -1,6 +1,6 @@
 {
   "name": "hotrepo",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Trending and new open-source GitHub projects, with an in-depth review of each.",
   "mcpServers": {
     "hotrepo": {
